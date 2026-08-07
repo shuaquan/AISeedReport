@@ -53,6 +53,14 @@ _DEFAULT_ENDPOINT = "https://openrouter.ai/api/v1/images"
 #: 默认模型名
 _DEFAULT_MODEL = "openai/gpt-image-2"
 
+#: 代理地址
+_HTTP_PROXY = os.getenv("http_proxy", "http://127.0.0.1:57890")
+_HTTPS_PROXY = os.getenv("https_proxy", "http://127.0.0.1:57890")
+_PROXIES = {
+    "http": _HTTP_PROXY,
+    "https": _HTTPS_PROXY,
+}
+
 #: 合法的 quality 取值（与 OpenRouter 文档保持一致）
 ALLOWED_QUALITY: tuple[str, ...] = ("low", "medium", "high")
 
@@ -199,7 +207,9 @@ def generate_image_or(
         "Content-Type": "application/json",
     }
 
-    resp = requests.post(endpoint, headers=headers, json=payload, timeout=timeout)
+    session = requests.Session()
+    session.proxies = _PROXIES
+    resp = session.post(endpoint, headers=headers, json=payload, timeout=timeout)
     resp.raise_for_status()
 
     data = resp.json()
